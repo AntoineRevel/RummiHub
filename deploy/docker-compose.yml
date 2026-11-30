@@ -167,7 +167,7 @@ services:
           memory: 1536M
 
   cache:
-    image: redis:8.10.3
+    image: redis:8.12.0
     restart: unless-stopped
     logging: *logging
     # Redis 8.10 embarque les anciens modules Stack (RedisJSON, Search, TimeSeries,
