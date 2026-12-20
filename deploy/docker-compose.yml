@@ -66,6 +66,9 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      # Reprend la dernière image de base .NET à chaque build : sans cela, le tag
+      # flottant « 11.0 » déjà présent sur le VPS est réutilisé, sans ses correctifs.
+      pull: true
       args:
         PROJECT: RummiHub.Web/RummiHub.Web.csproj
         ASSEMBLY: RummiHub.Web.dll
@@ -111,6 +114,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      pull: true
       args:
         PROJECT: RummiHub.ApiService/RummiHub.ApiService.csproj
         ASSEMBLY: RummiHub.ApiService.dll
@@ -141,6 +145,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      pull: true
       args:
         PROJECT: RummiHub.Solver.Worker/RummiHub.Solver.Worker.csproj
         ASSEMBLY: RummiHub.Solver.Worker.dll
