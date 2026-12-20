@@ -7,12 +7,29 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>Rummikub</PageTitle>
+<PageTitle>@SiteTitle</PageTitle>
+
+@* What search engines and link previews (an invite link sent in a chat) show. The lobby answers
+   at /, /lobby and /lobby?code=…: one canonical address. "Rummikub" is a trademark: it says
+   which game this is, it is never the site's name. *@
+<HeadContent>
+    <meta name="description" content="@SiteDescription"/>
+    <link rel="canonical" href="@Navigation.BaseUri"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="RummiSolve"/>
+    <meta property="og:title" content="@SiteTitle"/>
+    <meta property="og:description" content="@SiteDescription"/>
+    <meta property="og:url" content="@Navigation.BaseUri"/>
+    <meta property="og:image" content="@(Navigation.BaseUri)og-image.png"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+</HeadContent>
 
 <div class="lobby-container">
     <header>
-        <h1>Rummikub</h1>
-        <p>Create or join a game</p>
+        <h1>RummiSolve</h1>
+        <p>Play Rummikub online, free, against AI or with friends. Stuck? The solver finds your best move.</p>
     </header>
 
     @if (!_isConnected)
@@ -40,6 +57,18 @@
 
             @if (string.IsNullOrWhiteSpace(_joinGameId))
             {
+                @* One click to a game: no waiting room, nobody to wait for. *@
+                <button type="button" class="btn-action btn-quick" @ref="_quickButton" @onclick="PlayAgainstAi"
+                        disabled="@(string.IsNullOrWhiteSpace(_playerName) || _quickGame)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polygon points="10,8 16,12 10,16 10,8" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <span>Play against AI</span>
+                </button>
+
+                <div class="form-divider"><span>or play with others</span></div>
+
                 @* Games created « Open to anyone », waiting for players: no need to know the
                    host or to have their link. The list follows the server live. *@
                 <div class="form-group">
@@ -345,6 +374,10 @@
             @_error
         </div>
     }
+
+    <footer class="trademark">
+        Rummikub is a trademark of its owner. RummiSolve is an independent project, not affiliated with it.
+    </footer>
 </div>
 
 <style>
@@ -518,6 +551,39 @@
         background: linear-gradient(135deg, #1e88e5, #1565c0);
         transform: translateY(-2px);
         box-shadow: 0 6px 18px rgba(33, 150, 243, 0.4);
+    }
+
+    .btn-quick {
+        background: linear-gradient(135deg, #ff9800, #f57c00);
+        box-shadow: 0 4px 14px rgba(255, 152, 0, 0.3);
+    }
+
+    .btn-quick:hover:not(:disabled) {
+        background: linear-gradient(135deg, #f57c00, #ef6c00);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(255, 152, 0, 0.4);
+    }
+
+    .form-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #767676;
+        font-size: 0.85rem;
+    }
+
+    .form-divider::before,
+    .form-divider::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .trademark {
+        margin-top: 28px;
+        text-align: center;
+        color: #767676;
+        font-size: 0.75rem;
     }
 
     .btn-join {
