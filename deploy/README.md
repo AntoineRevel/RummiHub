@@ -66,7 +66,9 @@ Deux workflows. `.github/workflows/pr.yml` lance les tests sur chaque PR, puis m
 
 Le journal s’affiche dans l’onglet *Actions*. Un échec y passe au rouge et laisse l’ancienne version en ligne ; pour relancer : *Re-run jobs*, ou *Run workflow* sur `master`. Le déploiement tourne dans systemd : un job annulé ou une connexion coupée ne l’interrompt pas. Sur le VPS : `journalctl -u rummihub-deploy`.
 
-Un déploiement qui modifie `webfrontend` le redémarre : 10 à 30 s de coupure, et les parties en cours sont perdues. `.github/` et `deploy/` sont exclus du contexte Docker : un merge qui ne touche qu’eux ne reconstruit pas les images.
+Un déploiement qui modifie `webfrontend` le redémarre : 10 à 30 s de coupure, et les parties en cours sont perdues. `.github/` et `deploy/` sont exclus du contexte Docker : un merge qui ne touche qu’eux ne reconstruit pas les images, sauf si Microsoft a publié entre-temps une nouvelle image de base .NET.
+
+Le build vérifie à chaque déploiement la dernière version des images de base (`pull: true` dans `docker-compose.yml`) : les correctifs de sécurité .NET arrivent donc avec le premier déploiement qui suit leur publication. Pour les appliquer sans attendre un merge : *Run workflow* sur `master`. Si le registre de Microsoft ne répond pas, le build échoue et l’ancienne version reste en ligne. Version en service : `docker exec rummihub-webfrontend-1 dotnet --list-runtimes`.
 
 ### Installation (une fois, sur le VPS)
 
