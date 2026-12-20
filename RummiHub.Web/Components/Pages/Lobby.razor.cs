@@ -15,6 +15,15 @@ public partial class Lobby
     [SupplyParameterFromQuery(Name = "code")]
     public string? GameCode { get; set; }
 
+    private const string SiteTitle = "RummiSolve: play Rummikub online, free, with a move solver";
+
+    private const string SiteDescription =
+        "Play Rummikub free in your browser, against AI or with friends. No sign-up, no download. "
+        + "Stuck? The solver finds the best move for your tiles.";
+
+    /// <summary>AI seats of a game started with <see cref="PlayAgainstAi"/>.</summary>
+    private const int QuickGameAis = 2;
+
     private string? _error;
     private string? _gameId;
     private HubConnection? _hubConnection;
@@ -58,6 +67,13 @@ public partial class Lobby
     private ElementReference _nameInput;
     private ElementReference _startButton;
     private bool _startArmed;
+    private ElementReference _quickButton;
+
+    /// <summary>The "Play against AI" button armed last: typing then clearing a game code makes a new one.</summary>
+    private string? _armedQuickButton;
+
+    /// <summary>The game was asked for with <see cref="PlayAgainstAi"/>: it starts as soon as it exists.</summary>
+    private bool _quickGame;
     private bool _hasFocused;
     private bool _inviteCopied;
     private CancellationTokenSource? _inviteCopiedResetCts;
@@ -84,6 +100,13 @@ public partial class Lobby
         {
             _startArmed = true;
             await InvokeSeatModuleAsync("armStart", _startButton);
+        }
+
+        if (_isConnected && _gameId is null && string.IsNullOrWhiteSpace(_joinGameId)
+            && _quickButton.Id is { } quickId && quickId != _armedQuickButton)
+        {
+            _armedQuickButton = quickId;
+            await InvokeSeatModuleAsync("armStart", _quickButton);
         }
     }
 
@@ -190,6 +213,8 @@ public partial class Lobby
             InvokeAsync(async () =>
             {
                 StateHasChanged();
+                if (_quickGame)
+                    await StartQuickGameAsync(gameId);
                 await JS.TrackAsync(StatsEvents.GameCreated);
             });
         });
@@ -231,7 +256,8 @@ public partial class Lobby
                     {
                         joueurs = _players.Count,
                         humains = _players.Count(p => !p.IsAuto),
-                        ia = _players.Count(p => p.IsAuto)
+                        ia = _players.Count(p => p.IsAuto),
+                        rapide = _quickGame
                     });
             });
         });
@@ -239,6 +265,7 @@ public partial class Lobby
         _hubConnection.On<string>(HubEvents.Error, message =>
         {
             _error = message;
+            _quickGame = false;
             InvokeAsync(async () =>
             {
                 // A failed Start leaves the blank tab its click opened with nothing to show.
@@ -410,6 +437,35 @@ public partial class Lobby
         _gamePublic = _isPublic;
         await _hubConnection.SendAsync(
             HubEvents.CreateGame, _playerName, pasted, _gameSaved?.Id, await VisitorIdAsync(), _isPublic);
+    }
+
+    /// <summary>
+    /// One click to a game against AIs: a random deal, not listed in the open games, started as
+    /// soon as the server has created it (<see cref="StartQuickGameAsync"/>).
+    /// </summary>
+    private async Task PlayAgainstAi()
+    {
+        if (_hubConnection is null || _quickGame || string.IsNullOrWhiteSpace(_playerName))
+            return;
+
+        _quickGame = true;
+        _playerName = _playerName.Trim();
+        _gameSaved = null;
+        _gameSeed = null;
+        _gamePublic = false;
+        await _hubConnection.SendAsync(
+            HubEvents.CreateGame, _playerName, null, null, await VisitorIdAsync(), false);
+    }
+
+    /// <summary>The server handles a connection's calls in order: the AIs are seated before the start.</summary>
+    private async Task StartQuickGameAsync(string gameId)
+    {
+        if (_hubConnection is null)
+            return;
+
+        for (var i = 0; i < QuickGameAis; i++)
+            await _hubConnection.SendAsync(HubEvents.AddAiPlayer, gameId);
+        await _hubConnection.SendAsync(HubEvents.StartGame, gameId);
     }
 
     private async Task JoinGame(string gameId)
