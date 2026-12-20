@@ -7,29 +7,15 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>@SiteTitle</PageTitle>
-
-@* What search engines and link previews (an invite link sent in a chat) show. The lobby answers
-   at /, /lobby and /lobby?code=…: one canonical address. "Rummikub" is a trademark: it says
-   which game this is, it is never the site's name. *@
-<HeadContent>
-    <meta name="description" content="@SiteDescription"/>
-    <link rel="canonical" href="@Navigation.BaseUri"/>
-    <meta property="og:type" content="website"/>
-    <meta property="og:site_name" content="RummiSolve"/>
-    <meta property="og:title" content="@SiteTitle"/>
-    <meta property="og:description" content="@SiteDescription"/>
-    <meta property="og:url" content="@Navigation.BaseUri"/>
-    <meta property="og:image" content="@(Navigation.BaseUri)og-image.png"/>
-    <meta property="og:image:width" content="1200"/>
-    <meta property="og:image:height" content="630"/>
-    <meta name="twitter:card" content="summary_large_image"/>
-</HeadContent>
+@* The lobby answers at /, /lobby and /lobby?code=…: one canonical address. *@
+<PublicPageHead Path="" Title="RummiSolve: play Rummikub online, free, with a move solver"
+                Description="Play Rummikub free in your browser, against AI or with friends. No sign-up, no download. Stuck? The solver finds the best move for your tiles."/>
 
 <div class="lobby-container">
     <header>
         <h1>RummiSolve</h1>
         <p>Play Rummikub online, free, against AI or with friends. Stuck? The solver finds your best move.</p>
+        <p class="solver-link"><a href="/solver">Playing with real tiles? Find your best move</a></p>
     </header>
 
     @if (!_isConnected)
@@ -375,9 +361,7 @@
         </div>
     }
 
-    <footer class="trademark">
-        Rummikub is a trademark of its owner. RummiSolve is an independent project, not affiliated with it.
-    </footer>
+    <TrademarkNotice/>
 </div>
 
 <style>
@@ -579,11 +563,10 @@
         border-top: 1px solid #e0e0e0;
     }
 
-    .trademark {
-        margin-top: 28px;
+    .solver-link {
+        margin: 12px 0 0 0;
         text-align: center;
-        color: #767676;
-        font-size: 0.75rem;
+        font-size: 0.95rem;
     }
 
     .btn-join {

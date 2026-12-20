@@ -1,0 +1,219 @@
+@page "/solver"
+@rendermode InteractiveServer
+@using RummiHub.Web.Models
+
+<PublicPageHead Path="solver" Title="Rummikub solver: find your best move, free | RummiSolve"
+                Description="Enter your Rummikub tiles and the sets on the table: the solver shows the move that plays the most tiles and how to rearrange the table. Free, no sign-up."/>
+
+<div class="solver">
+    <header class="intro">
+        <h1>Rummikub solver</h1>
+        <p>Enter your tiles and the table: see the move that plays the most tiles, and how to rearrange the sets.</p>
+    </header>
+
+    @if (_answer is { } answer)
+    {
+        <section class="card">
+            @if (_isExample)
+            {
+                <p class="example-badge">Example</p>
+                <h2>In hand</h2>
+                <div class="tiles">
+                    @foreach (var tile in _position.Hand)
+                    {
+                        <span class="key small @ColorClass(tile)">@Face(tile)</span>
+                    }
+                </div>
+                <h2>On the table</h2>
+                <div class="table-sets">
+                    @foreach (var set in _position.Sets)
+                    {
+                        <div class="tiles set">
+                            @foreach (var tile in set)
+                            {
+                                <span class="key small @ColorClass(tile)">@Face(tile)</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (answer.Found)
+            {
+                <h2 class="verdict">
+                    Best move: play @Count(answer.Played.Count, "tile")@(answer.IsFirstPlay ? $", {answer.Score} points" : "")
+                </h2>
+                <div class="tiles played">
+                    @foreach (var tile in answer.Played)
+                    {
+                        <TileComponent Tile="tile" ShouldHighlight="true"/>
+                    }
+                </div>
+
+                <h2>@(answer.IsFirstPlay ? "Lay these sets" : "Make these sets")</h2>
+                <p class="note">Tiles with an amber border come from your hand.</p>
+                <div class="result-sets">
+                    @foreach (var placed in answer.ChangedSets)
+                    {
+                        <ValidSetComponent ValidSet="placed.Set" StartIndex="placed.StartIndex" HighlightIndices="answer.PlayedIndices"/>
+                    }
+                </div>
+
+                @if (answer.KeptSets.Count > 0)
+                {
+                    <h2>Leave these as they are</h2>
+                    <div class="result-sets kept">
+                        @foreach (var placed in answer.KeptSets)
+                        {
+                            <ValidSetComponent ValidSet="placed.Set" StartIndex="placed.StartIndex"/>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <h2 class="verdict">No move: draw a tile</h2>
+                <p class="note">
+                    @(answer.IsFirstPlay
+                        ? answer.Score > 0
+                            ? $"Your best sets are worth {answer.Score} points, and the first play needs 30."
+                            : "Your tiles make no set yet, and the first play needs 30 points."
+                        : "No tile of yours fits on this table, even by rearranging it.")
+                </p>
+            }
+
+            <div class="actions">
+                @if (_isExample)
+                {
+                    <button type="button" class="btn-main" @onclick="StartOver">Enter my tiles</button>
+                }
+                else
+                {
+                    @if (answer.Found)
+                    {
+                        <button type="button" class="btn-main" @onclick="NextTurn">I played it, next turn</button>
+                    }
+                    <button type="button" class="btn-side" @onclick="Edit">Change tiles</button>
+                    <button type="button" class="btn-side" @onclick="StartOver">Start over</button>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="card">
+            <label class="opened">
+                <input id="hasPlayed" type="checkbox" checked="@_position.HasPlayed" @onchange="SetHasPlayed"/>
+                <span>I have already laid my first 30 points</span>
+            </label>
+
+            <div class="place @(_position.Target == SolverPosition.Rack ? "active" : "")">
+                <button type="button" class="place-name" @onclick="() => Select(SolverPosition.Rack)">
+                    My tiles (@_position.Hand.Count)
+                </button>
+                <div class="tiles">
+                    @if (_position.Hand.Count == 0)
+                    {
+                        <span class="note">Tap tiles below to add them.</span>
+                    }
+                    @for (var i = 0; i < _position.Hand.Count; i++)
+                    {
+                        var (index, tile) = (i, _position.Hand[i]);
+                        <button type="button" class="key small @ColorClass(tile)" title="Remove" aria-label="Remove @Name(tile)"
+                                @onclick="() => Remove(SolverPosition.Rack, index)">@Face(tile)</button>
+                    }
+                </div>
+            </div>
+
+            <h2>On the table</h2>
+            @for (var s = 0; s < _position.Sets.Count; s++)
+            {
+                var setIndex = s;
+                var set = _position.Sets[s];
+                var valid = _position.IsSetValid(s);
+                <div class="place @(_position.Target == s ? "active" : "")" @key="s">
+                    <div class="place-head">
+                        <button type="button" class="place-name" @onclick="() => Select(setIndex)">Set @(s + 1)</button>
+                        @if (set.Count > 0)
+                        {
+                            <span class="state @(valid ? "ok" : "")">@(valid ? "✓ valid" : "not a set yet")</span>
+                        }
+                        <button type="button" class="remove" aria-label="Remove set @(s + 1)" @onclick="() => RemoveSet(setIndex)">✕</button>
+                    </div>
+                    <div class="tiles">
+                        @for (var i = 0; i < set.Count; i++)
+                        {
+                            var (index, tile) = (i, set[i]);
+                            <button type="button" class="key small @ColorClass(tile)" title="Remove" aria-label="Remove @Name(tile)"
+                                    @onclick="() => Remove(setIndex, index)">@Face(tile)</button>
+                        }
+                    </div>
+                </div>
+            }
+            <button type="button" class="btn-side" @onclick="AddSet">+ Add a set</button>
+            @if (!_position.HasPlayed && _position.Sets.Count > 0)
+            {
+                <p class="note">Your first play uses your own tiles only: the table will not change.</p>
+            }
+        </section>
+
+        @* Stuck to the bottom: the box of tiles stays at hand however many sets are typed in. *@
+        <div class="dock">
+            <div class="dock-head">
+                <span class="dock-target">Adding to <strong>@TargetName</strong></span>
+                <button type="button" class="btn-side new-set" @onclick="AddSet">+ New set</button>
+            </div>
+            <div class="color-tabs" role="group" aria-label="Color">
+                @foreach (var color in Colors)
+                {
+                    <button type="button" class="tab @ColorClass(color) @(color == _color ? "active" : "")"
+                            aria-pressed="@(color == _color ? "true" : "false")" @onclick="() => _color = color">@ColorName(color)</button>
+                }
+            </div>
+            <div class="box">
+                @foreach (var color in Colors)
+                {
+                    <div class="row @(color == _color ? "shown" : "")">
+                        @for (var value = 1; value <= 13; value++)
+                        {
+                            var tile = new Tile(value, color);
+                            <button type="button" class="key @ColorClass(tile)" aria-label="Add @Name(tile)"
+                                    disabled="@(!_position.CanAdd(tile))" @onclick="() => Add(tile)">@value</button>
+                        }
+                        <button type="button" class="key joker" aria-label="Add a joker"
+                                disabled="@(!_position.CanAdd(Joker))" @onclick="() => Add(Joker)">J</button>
+                    </div>
+                }
+            </div>
+            @if (_message is not null)
+            {
+                <p class="message" role="alert">@_message</p>
+            }
+            <div class="dock-actions">
+                <button type="button" class="btn-main" disabled="@(_solving || _position.Hand.Count == 0)" @onclick="Solve">
+                    @(_solving ? "Solving…" : "Find my best move")
+                </button>
+                <button type="button" class="btn-side" disabled="@(_solving || _position.IsEmpty)" @onclick="StartOver">Clear</button>
+            </div>
+        </div>
+    }
+
+    <section class="about">
+        <h2>How it works</h2>
+        <p>
+            The solver looks at every way to combine your tiles with the sets on the table and keeps the move that
+            plays the most tiles. Among the ways to lay them, it picks one that moves few tiles on the table.
+            For your first play, it looks for the sets worth the most points.
+        </p>
+        <h2>The rules it follows</h2>
+        <ul>
+            <li>A run is three or more consecutive numbers of one color. A group is three or four tiles of one number, all of different colors.</li>
+            <li>Your first play must be worth at least 30 points, from your own tiles only.</li>
+            <li>After that you may rearrange the table, as long as every set on it ends up valid.</li>
+            <li>A joker stands for any tile. There are two of each tile and two jokers.</li>
+        </ul>
+        <p><a href="/">Play online, against AI or with friends</a></p>
+    </section>
+
+    <TrademarkNotice/>
+</div>

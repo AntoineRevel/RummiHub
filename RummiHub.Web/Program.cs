@@ -102,6 +102,7 @@ builder.Services.AddHttpClient("apiservice",
 
 // Singleton service that manages Redis Pub/Sub subscriptions and dispatches results to Blazor components
 builder.Services.AddSingleton<SolveResultSubscriber>();
+builder.Services.AddSingleton<PublicSolver>();
 
 var app = builder.Build();
 

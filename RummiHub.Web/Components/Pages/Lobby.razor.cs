@@ -15,12 +15,6 @@ public partial class Lobby
     [SupplyParameterFromQuery(Name = "code")]
     public string? GameCode { get; set; }
 
-    private const string SiteTitle = "RummiSolve: play Rummikub online, free, with a move solver";
-
-    private const string SiteDescription =
-        "Play Rummikub free in your browser, against AI or with friends. No sign-up, no download. "
-        + "Stuck? The solver finds the best move for your tiles.";
-
     /// <summary>AI seats of a game started with <see cref="PlayAgainstAi"/>.</summary>
     private const int QuickGameAis = 2;
 
