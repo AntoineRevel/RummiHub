@@ -105,6 +105,7 @@ public partial class GameHub(
     /// empty, from a fresh random seed.
     /// <paramref name="visitorId"/> is the browser's anonymous id (stats.js), for the game journal.
     /// A <paramref name="isPublic"/> game shows in every lobby's open games until it starts.
+    /// Ignored when the connection already has a seat (<see cref="IsAlreadySeated"/>).
     /// </summary>
     public async Task CreateGame(
         string playerName, string? pastedSeed, string? listedSeedId, string? visitorId,
@@ -112,8 +113,10 @@ public partial class GameHub(
     {
         try
         {
-            playerName = playerName?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(playerName))
+            if (IsAlreadySeated(nameof(CreateGame)))
+                return;
+
+            if (PlayerNames.Normalize(playerName) is not { } name)
             {
                 await Clients.Caller.SendAsync(HubEvents.Error, "Player name is required.");
                 return;
@@ -129,7 +132,7 @@ public partial class GameHub(
                     return;
                 }
 
-                game = gameManager.CreateGame(playerName, Context.ConnectionId, saved, visitorId, isPublic);
+                game = gameManager.CreateGame(name, Context.ConnectionId, saved, visitorId, isPublic);
             }
             else
             {
@@ -142,7 +145,7 @@ public partial class GameHub(
                 }
 
                 game = gameManager.CreateGame(
-                    playerName, Context.ConnectionId, requestedSeed, visitorId, isPublic);
+                    name, Context.ConnectionId, requestedSeed, visitorId, isPublic);
             }
 
             var seatToken = game.GetPlayers().Single(p => !p.IsAuto).SeatToken;
@@ -163,16 +166,19 @@ public partial class GameHub(
 
     /// <summary>
     /// Seats a human in a game still in the lobby. <paramref name="visitorId"/> is the browser's
-    /// anonymous id (stats.js), for the game journal.
+    /// anonymous id (stats.js), for the game journal. Ignored when the connection already has a
+    /// seat (<see cref="IsAlreadySeated"/>).
     /// </summary>
     public async Task JoinGame(string gameId, string playerName, string? visitorId)
     {
         try
         {
-            gameId = gameId?.Trim() ?? string.Empty;
-            playerName = playerName?.Trim() ?? string.Empty;
+            if (IsAlreadySeated(nameof(JoinGame)))
+                return;
 
-            if (string.IsNullOrWhiteSpace(gameId) || string.IsNullOrWhiteSpace(playerName))
+            gameId = gameId?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(gameId) || PlayerNames.Normalize(playerName) is not { } name)
             {
                 await Clients.Caller.SendAsync(HubEvents.Error,
                     "Game code and player name are required.");
@@ -186,7 +192,7 @@ public partial class GameHub(
                 return;
             }
 
-            if (game.HasPlayerWithName(playerName))
+            if (game.HasPlayerWithName(name))
             {
                 await Clients.Caller.SendAsync(HubEvents.Error, "This name is already taken in this game.");
                 return;
@@ -198,7 +204,7 @@ public partial class GameHub(
                 return;
             }
 
-            var player = gameManager.AddPlayer(gameId, playerName, Context.ConnectionId, visitorId);
+            var player = gameManager.AddPlayer(gameId, name, Context.ConnectionId, visitorId);
             if (player == null)
             {
                 var message = game.PlayerCount >= GameLimits.MaxPlayers
@@ -693,6 +699,21 @@ public partial class GameHub(
 
     // ========== HELPERS ==========
 
+    /// <summary>
+    /// One seat per connection: a lobby page shows a single game, and leaving frees a single
+    /// seat, so a second game would stay in the open games with nobody at it. Nothing is sent
+    /// back: the page only gets here on a double click, whose first click already seated it.
+    /// SignalR runs one call at a time per connection, so nothing slips between check and seat.
+    /// </summary>
+    private bool IsAlreadySeated(string methodName)
+    {
+        if (gameManager.FindGameByConnection(Context.ConnectionId) is not { } game)
+            return false;
+
+        LogAlreadySeated(methodName, game.Id);
+        return true;
+    }
+
     private static GameStateDto BuildGameState(Game game)
     {
         var engine = game.Engine!;
@@ -1004,6 +1025,9 @@ public partial class GameHub(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Game {GameId} open to anyone: {IsPublic}")]
     private partial void LogGameVisibility(string gameId, bool isPublic);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{MethodName} ignored: the connection already has a seat in game {GameId}")]
+    private partial void LogAlreadySeated(string methodName, string gameId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Game {GameId} started")]
     private partial void LogGameStarted(string gameId);
