@@ -6,7 +6,11 @@
 @rendermode InteractiveServer
 @implements IAsyncDisposable
 
-<PageTitle>Rummikub - @(GameId ?? "Game")</PageTitle>
+<PageTitle>RummiSolve - @(GameId ?? "Game")</PageTitle>
+@* A game is gone once played: its address has no place in search results. *@
+<HeadContent>
+    <meta name="robots" content="noindex"/>
+</HeadContent>
 
 @if (!_isConnected)
 {
