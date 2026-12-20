@@ -13,7 +13,7 @@
 
     @if (_answer is { } answer)
     {
-        <section class="card">
+        <section class="panel">
             @if (_isExample)
             {
                 <p class="example-badge">Example</p>
@@ -101,7 +101,7 @@
     }
     else
     {
-        <section class="card">
+        <section class="panel">
             <label class="opened">
                 <input id="hasPlayed" type="checkbox" checked="@_position.HasPlayed" @onchange="SetHasPlayed"/>
                 <span>I have already laid my first 30 points</span>
@@ -163,6 +163,27 @@
                 <span class="dock-target">Adding to <strong>@TargetName</strong></span>
                 <button type="button" class="btn-side new-set" @onclick="AddSet">+ New set</button>
             </div>
+            @if (_position.Target != SolverPosition.Rack)
+            {
+                @* The set being typed in: its place in the list above is often behind this dock. *@
+                var current = _position.Target;
+                <div class="tiles current-set">
+                    @for (var i = 0; i < _position.Sets[current].Count; i++)
+                    {
+                        var (index, tile) = (i, _position.Sets[current][i]);
+                        <button type="button" class="key mini @ColorClass(tile)" title="Remove" aria-label="Remove @Name(tile)"
+                                @onclick="() => Remove(current, index)">@Face(tile)</button>
+                    }
+                    @if (_position.Sets[current].Count == 0)
+                    {
+                        <span class="note">Tap the tiles of this set.</span>
+                    }
+                    else
+                    {
+                        <span class="state @(_position.IsSetValid(current) ? "ok" : "")">@(_position.IsSetValid(current) ? "✓ valid" : "not a set yet")</span>
+                    }
+                </div>
+            }
             <div class="color-tabs" role="group" aria-label="Color">
                 @foreach (var color in Colors)
                 {
@@ -173,7 +194,7 @@
             <div class="box">
                 @foreach (var color in Colors)
                 {
-                    <div class="row @(color == _color ? "shown" : "")">
+                    <div class="color-row @(color == _color ? "shown" : "")">
                         @for (var value = 1; value <= 13; value++)
                         {
                             var tile = new Tile(value, color);
