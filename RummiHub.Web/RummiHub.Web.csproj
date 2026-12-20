@@ -14,8 +14,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.0" />
-        <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
+        <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
+        <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
     </ItemGroup>
 
     <!-- SolverBench references the worker, whose appsettings.json would otherwise collide
