@@ -423,8 +423,8 @@ public partial class Lobby
         if (_hubConnection is null || !CanCreate)
             return;
 
-        // The server keeps the name trimmed; the waiting room compares names to find "you".
-        _playerName = _playerName.Trim();
+        // The name as the server keeps it: the waiting room compares names to find "you".
+        _playerName = PlayerNames.Normalize(_playerName) ?? string.Empty;
         var pasted = PastedSeed;
         _gameSaved = SelectedSeed;
         _gameSeed = pasted is not null ? DistributionSeeds.Abbreviate(pasted) : _gameSaved?.Short;
@@ -443,7 +443,7 @@ public partial class Lobby
             return;
 
         _quickGame = true;
-        _playerName = _playerName.Trim();
+        _playerName = PlayerNames.Normalize(_playerName) ?? string.Empty;
         _gameSaved = null;
         _gameSeed = null;
         _gamePublic = false;
@@ -467,7 +467,7 @@ public partial class Lobby
         if (_hubConnection is null || string.IsNullOrWhiteSpace(_playerName))
             return;
 
-        _playerName = _playerName.Trim();
+        _playerName = PlayerNames.Normalize(_playerName) ?? string.Empty;
         _pendingJoinId = gameId.Trim();
         await _hubConnection.SendAsync(HubEvents.JoinGame, _pendingJoinId, _playerName, await VisitorIdAsync());
     }
