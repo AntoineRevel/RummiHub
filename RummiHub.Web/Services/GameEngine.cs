@@ -231,7 +231,8 @@ public sealed class GameEngine
         return played;
     }
 
-    private static async Task<SolveResponse> SubmitAndWaitForResult(
+    /// <summary>Sends a request through the solve pipeline and waits for its result.</summary>
+    internal static async Task<SolveResponse> SubmitAndWaitForResult(
         HttpClient httpClient,
         SolveResultSubscriber resultSubscriber,
         SolveRequest request,

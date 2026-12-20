@@ -1,0 +1,324 @@
+.solver {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px 16px 32px;
+    color: #3a3a3a;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    margin: 0 0 6px;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+.intro p {
+    color: #666;
+    margin: 0;
+}
+
+.card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+    padding: 20px;
+}
+
+.card > h2:first-child {
+    margin-top: 0;
+}
+
+.note {
+    color: #666;
+    font-size: 0.88rem;
+    margin: 0 0 8px;
+}
+
+/* ---- Answer ---- */
+
+.example-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 12px;
+    border-radius: 10px;
+    background: #fff8e1;
+    border: 1px solid #ffcc80;
+    color: #6d4c41;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.verdict {
+    font-size: 1.35rem;
+    color: #2e7d32;
+}
+
+.played {
+    gap: 8px;
+}
+
+/* A run longer than a phone scrolls on its own, not the page. */
+.result-sets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+}
+
+.kept {
+    opacity: 0.55;
+}
+
+.actions, .dock-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* ---- Form ---- */
+
+.opened {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.opened input {
+    width: 18px;
+    height: 18px;
+    accent-color: #1976d2;
+}
+
+.place {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 8px 12px 10px;
+    margin-bottom: 10px;
+}
+
+.place.active {
+    border-color: #2196f3;
+    background: #f3f9ff;
+}
+
+.place-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.place-name {
+    border: none;
+    background: none;
+    padding: 6px 0;
+    font-weight: 600;
+    color: inherit;
+}
+
+.place .tiles {
+    min-height: 44px;
+    align-items: center;
+}
+
+.state {
+    font-size: 0.85rem;
+    color: #b45309;
+}
+
+.state.ok {
+    color: #2e7d32;
+}
+
+.remove {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: none;
+    color: #c62828;
+}
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.table-sets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+}
+
+.key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    min-width: 0;
+    padding: 0;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    background: #ebeaea;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.key.small {
+    width: 36px;
+    height: 44px;
+}
+
+.key:disabled {
+    opacity: 0.25;
+}
+
+.blue { color: blue; }
+.red { color: #e00000; }
+.orange { color: #c26a00; }
+.black { color: black; }
+
+.key.joker {
+    color: purple;
+    background: #ffd700;
+}
+
+/* ---- Box of tiles ---- */
+
+.dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-top: 14px;
+    padding: 10px 14px 12px;
+    background: #fff;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.14);
+}
+
+.dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.dock-actions {
+    margin-top: 10px;
+}
+
+.color-tabs {
+    display: none;
+}
+
+.box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 5px;
+    margin: 0;
+}
+
+.message {
+    margin: 10px 0 0;
+    color: #c62828;
+    font-weight: 600;
+}
+
+.btn-main, .btn-side {
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-weight: 700;
+}
+
+.btn-main {
+    flex: 1;
+    min-width: 180px;
+    border: none;
+    color: #fff;
+    background: #c75300;
+}
+
+.btn-side {
+    border: 2px solid #90caf9;
+    background: #fff;
+    color: #1565c0;
+}
+
+.new-set {
+    padding: 6px 14px;
+}
+
+.btn-main:disabled, .btn-side:disabled {
+    opacity: 0.45;
+}
+
+.about {
+    margin-top: 32px;
+    line-height: 1.5;
+}
+
+/* A phone shows one color at a time, on two rows of seven: keys stay wide enough for a thumb. */
+@media (max-width: 640px) {
+    .solver {
+        padding: 4px 10px 24px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .dock {
+        margin-left: -10px;
+        margin-right: -10px;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .color-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin-bottom: 6px;
+    }
+
+    .tab {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        background: #fff;
+        padding: 7px 0;
+        font-weight: 600;
+    }
+
+    .tab.active {
+        border-color: currentColor;
+        background: #f1f1f1;
+    }
+
+    .row {
+        display: none;
+        grid-template-columns: repeat(7, 1fr);
+    }
+
+    .row.shown {
+        display: grid;
+    }
+}

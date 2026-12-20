@@ -27,6 +27,7 @@ public static class StatsEvents
     public const string GameJoined = "partie-rejointe";
     public const string GameStarted = "partie-lancee";
     public const string GameOver = "partie-terminee";
+    public const string SolverUsed = "solveur-utilise";
 
     /// <summary>
     /// Sends an event through the page's tracker (wwwroot/js/stats.js). Best-effort: without
