@@ -449,7 +449,7 @@ public partial class Lobby
             return;
 
         _quickGame = true;
-        _playerName = _playerName.Trim();
+        _playerName = PlayerNames.Normalize(_playerName) ?? string.Empty;
         _gameSaved = null;
         _gameSeed = null;
         _gamePublic = false;
