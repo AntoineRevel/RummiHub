@@ -89,7 +89,7 @@ if command -v dockerd >/dev/null 2>&1; then
   fi
   if docker info >/dev/null 2>&1; then
     # The Redis image of RummiHub.AppHost/AppHost.cs; Aspire pulls RedisInsight itself.
-    image=docker.io/library/redis:8.10.2
+    image=docker.io/library/redis:8.12.2
     docker image inspect "$image" >/dev/null 2>&1 || docker pull -q "$image" >&2 \
       || log "WARNING: could not pull $image (aspire run will retry)"
   else

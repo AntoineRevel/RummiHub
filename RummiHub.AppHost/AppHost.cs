@@ -18,13 +18,13 @@ var solverApiKey = builder.AddParameter(
     secret: true,
     persist: true);
 
-// Official Redis 8 (library/redis:8.10.2) bundles the former Stack modules.
+// Official Redis 8 (library/redis:8.12.2) bundles the former Stack modules.
 // Aspire starts the container with entrypoint /bin/sh, so the image entrypoint
 // that auto-loads every module under /usr/local/lib/redis/modules does not run.
 // The solve pipeline only needs RedisJSON (JSON.GET / JSON.SET).
 var cache = builder.AddRedis("cache")
     .WithImageRegistry("docker.io")
-    .WithImage("library/redis", "8.10.2")
+    .WithImage("library/redis", "8.12.2")
     .WithModule(RedisModules.Json)
     .WithRedisInsight(insight => insight.WithHostPort(41245));
 
